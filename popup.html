@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedirectRules</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <img src="icons/icon48.png" alt="RedirectRules" class="logo">
+        <div>
+          <h1>RedirectRules</h1>
+          <span class="subtitle">URL Redirect Manager</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="toggleAll" class="btn-icon" title="Toggle all rules">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </button>
+        <button id="importExport" class="btn-icon" title="Import/Export rules">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+        <button id="addRule" class="btn-primary" title="Add new rule">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add Rule</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- URL Tester -->
+    <div class="tester">
+      <div class="tester-input-wrap">
+        <svg class="tester-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="testUrl" class="tester-input" placeholder="Test a URL against your rules…">
+        <button id="testBtn" class="btn-test">Test</button>
+      </div>
+      <div id="testResult" class="test-result hidden"></div>
+    </div>
+
+    <!-- Rules List -->
+    <div id="rulesList" class="rules-list">
+      <div class="empty-state" id="emptyState">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <p>No redirect rules yet</p>
+        <span>Click <strong>Add Rule</strong> to create your first redirect</span>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <h2 id="modalTitle">Add Redirect Rule</h2>
+        <form id="ruleForm">
+          <div class="form-group">
+            <label for="ruleName">Rule Name</label>
+            <input type="text" id="ruleName" placeholder="e.g., Dev to Staging" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="matchType">Match Type</label>
+              <select id="matchType">
+                <option value="contains">Contains</option>
+                <option value="wildcard">Wildcard</option>
+                <option value="regex">Regex</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="priority">Priority</label>
+              <input type="number" id="priority" value="1" min="1" max="100">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="pattern">URL Pattern</label>
+            <input type="text" id="pattern" placeholder="e.g., localhost:3000/* or ^https://old\\.com/(.*)" required>
+            <span class="form-hint" id="patternHint">Matches any URL containing this text</span>
+          </div>
+
+          <div class="form-group">
+            <label for="destination">Redirect To</label>
+            <input type="text" id="destination" placeholder="e.g., https://staging.example.com/" required>
+          </div>
+
+          <div class="form-group" id="regexSubGroup" style="display:none">
+            <label class="checkbox-label">
+              <input type="checkbox" id="useRegexSubstitution">
+              <span>Use regex substitution (e.g., \1 for capture groups)</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description <span class="optional">(optional)</span></label>
+            <input type="text" id="description" placeholder="What this redirect is for…">
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="cancelBtn" class="btn-secondary">Cancel</button>
+            <button type="submit" class="btn-primary">Save Rule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Import/Export Modal -->
+    <div id="ioModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <h2>Import / Export Rules</h2>
+        <div class="io-tabs">
+          <button class="io-tab active" data-tab="export">Export</button>
+          <button class="io-tab" data-tab="import">Import</button>
+        </div>
+        <div id="exportPanel" class="io-panel">
+          <textarea id="exportData" class="io-textarea" readonly></textarea>
+          <button id="copyExport" class="btn-primary" style="margin-top:8px;width:100%">Copy to Clipboard</button>
+        </div>
+        <div id="importPanel" class="io-panel hidden">
+          <textarea id="importData" class="io-textarea" placeholder="Paste JSON rules here…"></textarea>
+          <button id="doImport" class="btn-primary" style="margin-top:8px;width:100%">Import Rules</button>
+        </div>
+        <button id="closeIO" class="btn-secondary" style="margin-top:8px;width:100%">Close</button>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <span id="statusText">0 rules active</span>
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

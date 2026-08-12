@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "RedirectRules — URL Redirect Manager",
+  "version": "1.0.0",
+  "description": "Define, test, and manage URL redirect rules with pattern matching and regex support. Perfect for developers, QA, and testing workflows.",
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
